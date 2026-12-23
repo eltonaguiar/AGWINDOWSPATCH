@@ -28,6 +28,9 @@ HOME = os.path.expanduser("~")
 AGY = os.path.join(HOME, "AppData", "Local", "agy", "bin", "agy.exe")
 KEY_FILE = os.path.join(HOME, "diag", "keys", "freellm.key")
 STATE_DIR = os.path.join(HOME, ".agy_swarm")
+# FreeLLMAPI runs on gx10 (192.168.2.52:31415). agy rejects plain-http non-loopback
+# gateway URLs, so Windows clients use the local loopback SSH tunnel kept alive by
+# ~/.config/freellmapi-gx10-tunnel/tunnel.ps1 (autostart VBS in the Startup folder).
 GATEWAY_URL = "http://127.0.0.1:31415/v1"
 
 

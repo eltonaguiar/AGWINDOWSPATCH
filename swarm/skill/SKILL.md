@@ -25,6 +25,12 @@ Drive `agy.exe` headless with its built-in **Swarm** plugin (embedded in the Lan
    (from `C:\Users\zerou\diag\keys\freellm.key`), optional `AGY_LLM_GATEWAY_MODELS`, `AGY_LLM_DEFAULT_MODEL`.
    Persisted as user env vars via `setx`; `agy_swarm.py` also injects them per launch.
    Without them agy prints `Authentication Error, No api key passed in.`
+   **FreeLLMAPI now runs on gx10 (Docker, `192.168.2.52:31415`)**, not on Windows. agy refuses a plain-http
+   non-loopback gateway URL (`uses plain http to a non-loopback host`), so Windows keeps
+   `AGY_LLM_GATEWAY_URL=http://127.0.0.1:31415/v1` and a loopback SSH tunnel forwards it to gx10:
+   `C:\Users\zerou\.config\freellmapi-gx10-tunnel\tunnel.ps1` (started by `Startup\freellmapi-gx10-tunnel.vbs`,
+   logs to `.config\freellmapi-gx10-tunnel\tunnel.log`, guard loop every 15 s). If agy hangs on connect
+   refused, check `netstat -ano | findstr :31415` - the tunnel should be LISTENING on `127.0.0.1:31415`.
 2. **The model you pass to `--model` must be listed** in
    `C:\ProgramData\Antigravity\admin_settings.json` → `models.list[].modelId` (cap: 32 entries).
    That is the file the Windows CLI actually reads — NOT `~/.gemini/antigravity/admin_settings.json`
@@ -80,6 +86,7 @@ separate board directory, but separate boards are already the default per conver
 ## Raw invocation (no harness)
 
 ```bash
+# 127.0.0.1:31415 is an SSH tunnel to gx10's FreeLLMAPI (see Prerequisites 1)
 export AGY_LLM_GATEWAY_URL=http://127.0.0.1:31415/v1 AGY_LLM_GATEWAY_WIRE_PROTOCOL=openai \
        AGY_LLM_GATEWAY_API_KEY="$(cat /c/Users/zerou/diag/keys/freellm.key | tr -d '\r\n')"
 "$LOCALAPPDATA/agy/bin/agy.exe" --dangerously-skip-permissions --model auto:free \
